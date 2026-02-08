@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pomodoro Timer - Focus Better | ByteForge</title>
+    <meta name="description" content="Free Pomodoro timer to boost your productivity. 25-minute focus sessions with breaks. No signup required.">
+    <meta name="keywords" content="pomodoro timer, focus timer, productivity tool, work timer, study timer">
+    <link rel="canonical" href="https://pyiner.github.io/pomodoro-timer">
+    <meta property="og:title" content="Free Pomodoro Timer - ByteForge">
+    <meta property="og:description" content="Boost your productivity with timed focus sessions">
+    <meta property="og:type" content="website">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            transition: background 0.5s;
+        }
+        body.work { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        body.break { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        body.longbreak { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        
+        .container {
+            text-align: center;
+            color: white;
+            max-width: 400px;
+            width: 100%;
+        }
+        
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+        
+        .timer-display {
+            font-size: 6rem;
+            font-weight: 200;
+            letter-spacing: -3px;
+            margin: 30px 0;
+            text-shadow: 2px 4px 20px rgba(0,0,0,0.2);
+        }
+        
+        .status {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+        
+        button {
+            padding: 15px 35px;
+            font-size: 1rem;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+        
+        button:hover {
+            background: rgba(255,255,255,0.25);
+            transform: translateY(-2px);
+        }
+        
+        button.primary {
+            background: rgba(255,255,255,0.9);
+            color: #333;
+            border: none;
+            font-weight: 600;
+        }
+        
+        button.primary:hover {
+            background: white;
+        }
+        
+        .modes {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        .mode-btn {
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            border-radius: 25px;
+        }
+        
+        .mode-btn.active {
+            background: rgba(255,255,255,0.3);
+            border-color: white;
+        }
+        
+        .sessions {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        .session-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .session-dot.completed {
+            background: rgba(255,255,255,0.9);
+        }
+        
+        .tips {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+        
+        .tips h3 {
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+        
+        .tips p {
+            font-size: 0.85rem;
+            opacity: 0.7;
+            line-height: 1.5;
+        }
+        
+        footer {
+            margin-top: 40px;
+            opacity: 0.6;
+            font-size: 0.85rem;
+        }
+        
+        footer a {
+            color: white;
+            text-decoration: none;
+        }
+        
+        footer a:hover {
+            text-decoration: underline;
+        }
+        
+        .promo {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 10px;
+        }
+        
+        .promo a {
+            color: white;
+            font-weight: 500;
+        }
+        
+        @media (max-width: 480px) {
+            .timer-display { font-size: 4rem; }
+            button { padding: 12px 25px; }
+        }
+    </style>
+</head>
+<body class="work">
+    <div class="container">
+        <h1>🍅 Pomodoro Timer</h1>
+        
+        <div class="modes">
+            <button class="mode-btn active" onclick="setMode('work')">Focus</button>
+            <button class="mode-btn" onclick="setMode('break')">Break</button>
+            <button class="mode-btn" onclick="setMode('longbreak')">Long Break</button>
+        </div>
+        
+        <div class="timer-display" id="timer">25:00</div>
+        <div class="status" id="status">Ready to focus</div>
+        
+        <div class="sessions" id="sessions">
+            <div class="session-dot"></div>
+            <div class="session-dot"></div>
+            <div class="session-dot"></div>
+            <div class="session-dot"></div>
+        </div>
+        
+        <div class="controls">
+            <button class="primary" id="startBtn" onclick="toggleTimer()">Start</button>
+            <button onclick="resetTimer()">Reset</button>
+        </div>
+        
+        <div class="tips">
+            <h3>💡 Productivity Tip</h3>
+            <p id="tip">Work in 25-minute focused bursts. Take short breaks to stay fresh and avoid burnout.</p>
+        </div>
+        
+        <div class="promo">
+            <p>📚 Level up your career → <a href="https://pyiner.github.io/byteforge">Free Resources</a></p>
+        </div>
+        
+        <footer>
+            <p>Built with ❤️ by <a href="https://pyiner.github.io/byteforge">ByteForge</a></p>
+        </footer>
+    </div>
+    
+    <audio id="bell" preload="auto">
+        <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdH2JjIqFgXt4fIGGiYmGgn55eX6ChoiIhYF8eHp+goaIiIWBfHh6foKGiIiFgXx4en6ChomJhoJ9eXl9goWIiIWBfHl7f4OGiIeCfXl5fYGFh4iFgXx5e4CDhoiHgn15eX2BhYeIhYF8eXt/g4aIh4J9eXl9gYWHiIWBfHl7f4OGiIeCfXl5fYGFh4iFgXx5e3+DhoiHgn15eX2BhYeIhYF8eXt/g4aHh4J9eXl9gYWHiIWBfHl7f4OGh4eCfXl5fYGFh4iFgXx5e3+DhoeHgn15eX2BhYeIhYF8eXt/g4aHh4J9eXl9gYWHiIWBfHl7f4OGh4eCfXl5fYGFh4iFgXx5e3+DhoeHgn15eX2BhYeIhYF8eXt/g4aHh4J9eXl9gYWHh4WBfHl7f4OGh4eCfXl5fYGFh4eFgXx5e3+DhoeHgn15eX2BhYeHhYF8eXt/g4aHh4J9eXl9gYWHh4WBfHl7f4OGh4eCfXl5fYGFh4eFgXx5e3+DhoeHgn15eX2BhYeHhYF8eXt/g4aHh4J9eXl9gYWHh4WBfHl7f4OGh4eCfXl5fYGFh4eFgXx5e36DhoeHgn15eXyBhYeHhYF8eXt+g4aHh4J9eXl8gYWHh4WBfHl7foOGh4eCfXl5fIGFh4eFgXx5e36DhoeHgn15eXyBhYeHhYF8eXt+g4aHh4J9eXl8gYWHh4WBfHl7foOGh4eCfXl5fIGFh4eFgXx5e36DhoeHgn15eXyBhYeHhYF8eXt+g4aHh4J9eXl8gYWHh4WBfHl7foOGh4eCfXl5fIGFh4eFgXx5e36DhoeHgn15eXyBhYeHhYF8eXt+g4aHh4J9eXl8gYWHh4WBfHl7foOGh4eCfXl5fIGFh4eFgXx5e36DhoeHgn15eXyBhYeHhYF8eXt+g4aHh4J9eXl8gYWHh4WBfHl7foOGh4eCfXl5fIGFh4eFgXx5e36DhoeHgn15eXyBhYeHhYF8eXt+g4aHh4J9eXl8gYWHh4WAfHl7foOGh4eCfXl5fIGFh4eFgHx5e36DhoeHgn15eXyBhYeHhYB8eXt+g4aHh4J9eXl8gYWHh4WAfHl7foOGh4eCfXl5fIGFh4eFgHx5e36DhoeHgn15eXyBhYeHhYB8eXt+g4aHh4J9eXl8gYWHh4WAfHl7foOGh4eCfXl5fIGFh4eFgHx5e36DhoeHgn15eXyBhYeHhYB8eXt+g4aHh4J9eXl8gYWHh4WAfHl7foOGh4eCfXl5fIGFh4eFgHx5e36DhoeHgn15eXyBhYeHhYB8eXt+g4aHh4J9eXl8gYWHh4WAfHl7foOGh4eCfXl5fIGFh4eFgHx5e36DhoeHgn15eXyBhYeHhYB8eXt+g4aHh4J9eXl8gYWHh4WAfHl7foOGh4eCfXl5fIGFh4eFgHx5e36DhoeHgn15eXyBhYeHhYB8eXt+g4aHh4J9eXl8gYWHh4V/fHl7foOGh4eCfXl5fIGFh4eFf3x5e36DhoeHgn15eXyBhYeHhX98eXt+g4aHh4J9eXl8gYWHh4V/fHl7foOGh4eCfXl5fIGFh4eFf3x5e36DhoeHgn15eXyBhYeHhX98eXt+g4aHh4J9eXl8gYWHh4V/fHl7foOGh4eCfXl5fIGFh4eFf3x5e36DhoeHgn15eXyBhYeHhX98eXt+g4aHh4J9eXl8gYWHh4V/fHl7foOGh4eCfXl5fIGFh4eFf3x5e36DhoeHgn15eXyBhYeHhX98eXt+g4aHh4J9eXl8gYWHh4V/fHl7foOGh4eCfXl5fIGFh4eFf3x5e36DhoeHgn15eXyBhYeHhX98eXt+g4aHh4J9eXl8gYWHh4V/fHl7foOGh4eCfXl5fIGFh4eFf3x5e36DhoeHgn15eXyBhYeHhX98eXt+g4aHh4J9eXl8gYWHh4V/fHl7foOGh4eCfXl5fIGFh4eFf3x5e36DhoeHgn15eXyBhYeHhX98eXt+g4aHh4J9eXl8gYWHh4V/fHl7foOGh4eCfXl5fIGFh4eFf3x5e36DhoeHgn15eXyBhYeHhX98eXt+g4aHh4J9eXl8gYWHh4V/fHl7fg==" type="audio/wav">
+    </audio>
+    
+    <script>
+        const TIMES = { work: 25, break: 5, longbreak: 15 };
+        const TIPS = [
+            "Work in 25-minute focused bursts. Take short breaks to stay fresh.",
+            "During breaks, step away from your screen. Stretch or take a short walk.",
+            "After 4 pomodoros, take a longer 15-30 minute break.",
+            "Keep a distraction list. Write down interrupting thoughts to address later.",
+            "Start your most important task first thing in the morning.",
+            "Use the first 5 minutes to plan what you'll accomplish this session.",
+            "Put your phone in another room during focus sessions.",
+            "Stay hydrated! Use breaks to drink water.",
+        ];
+        
+        let currentMode = 'work';
+        let timeLeft = TIMES.work * 60;
+        let isRunning = false;
+        let interval = null;
+        let completedSessions = 0;
+        
+        function updateDisplay() {
+            const mins = Math.floor(timeLeft / 60);
+            const secs = timeLeft % 60;
+            document.getElementById('timer').textContent = 
+                `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            document.title = `${mins}:${secs.toString().padStart(2, '0')} - Pomodoro Timer`;
+        }
+        
+        function setMode(mode) {
+            currentMode = mode;
+            timeLeft = TIMES[mode] * 60;
+            isRunning = false;
+            clearInterval(interval);
+            document.getElementById('startBtn').textContent = 'Start';
+            
+            document.body.className = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const statuses = { work: 'Ready to focus', break: 'Time for a break', longbreak: 'Take a long break' };
+            document.getElementById('status').textContent = statuses[mode];
+            
+            updateDisplay();
+        }
+        
+        function toggleTimer() {
+            if (isRunning) {
+                clearInterval(interval);
+                document.getElementById('startBtn').textContent = 'Resume';
+                document.getElementById('status').textContent = 'Paused';
+            } else {
+                interval = setInterval(() => {
+                    timeLeft--;
+                    updateDisplay();
+                    if (timeLeft <= 0) {
+                        clearInterval(interval);
+                        isRunning = false;
+                        document.getElementById('bell').play();
+                        
+                        if (currentMode === 'work') {
+                            completedSessions++;
+                            updateSessionDots();
+                            if (completedSessions % 4 === 0) {
+                                setMode('longbreak');
+                            } else {
+                                setMode('break');
+                            }
+                            document.getElementById('status').textContent = 'Session complete! Take a break.';
+                        } else {
+                            setMode('work');
+                            document.getElementById('status').textContent = 'Break over! Ready to focus.';
+                        }
+                        document.getElementById('startBtn').textContent = 'Start';
+                    }
+                }, 1000);
+                document.getElementById('startBtn').textContent = 'Pause';
+                document.getElementById('status').textContent = currentMode === 'work' ? 'Focusing...' : 'Relaxing...';
+            }
+            isRunning = !isRunning;
+        }
+        
+        function resetTimer() {
+            clearInterval(interval);
+            isRunning = false;
+            timeLeft = TIMES[currentMode] * 60;
+            document.getElementById('startBtn').textContent = 'Start';
+            document.getElementById('status').textContent = 'Ready to focus';
+            updateDisplay();
+        }
+        
+        function updateSessionDots() {
+            const dots = document.querySelectorAll('.session-dot');
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('completed', i < (completedSessions % 4));
+            });
+        }
+        
+        // Random tip
+        document.getElementById('tip').textContent = TIPS[Math.floor(Math.random() * TIPS.length)];
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') { e.preventDefault(); toggleTimer(); }
+            if (e.code === 'KeyR') resetTimer();
+        });
+        
+        updateDisplay();
+    </script>
+</body>
+</html>
